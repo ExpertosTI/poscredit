@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_inherit_credit" model="ir.ui.view">
+        <field name="name">res.partner.form.credit.manager</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_credit_accounts" type="object" class="oe_stat_button" icon="fa-credit-card" invisible="credit_account_count == 0">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="credit_account_count"/></span>
+                        <span class="o_stat_text">Créditos</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Crédito" groups="credit_pos_manager.group_credit_user">
+                    <group>
+                        <group>
+                            <field name="allow_credit_sales"/>
+                            <field name="credit_limit_amount" invisible="not allow_credit_sales"/>
+                        </group>
+                        <group>
+                            <field name="active_credit_balance" readonly="1"/>
+                            <field name="overdue_credit_balance" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

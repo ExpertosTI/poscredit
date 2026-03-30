@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="partner_credit_demo_1" model="res.partner">
+        <field name="name">Cliente Demo Crédito Activo</field>
+        <field name="allow_credit_sales" eval="True"/>
+        <field name="credit_limit_amount">5000</field>
+    </record>
+
+    <record id="partner_credit_demo_2" model="res.partner">
+        <field name="name">Cliente Demo Crédito Vencido</field>
+        <field name="allow_credit_sales" eval="True"/>
+        <field name="credit_limit_amount">3500</field>
+    </record>
+
+    <record id="credit_account_demo_active" model="credit.account">
+        <field name="partner_id" ref="credit_pos_manager.partner_credit_demo_1"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="name">CR/DEMO/ACTIVO</field>
+        <field name="state">active</field>
+        <field name="start_date">2026-03-01</field>
+        <field name="first_due_date">2026-04-15</field>
+        <field name="installment_count">3</field>
+        <field name="term_unit">month</field>
+        <field name="late_fee_rate">5</field>
+        <field name="amount_total">900</field>
+    </record>
+
+    <record id="credit_installment_demo_active_1" model="credit.installment">
+        <field name="account_id" ref="credit_pos_manager.credit_account_demo_active"/>
+        <field name="sequence">1</field>
+        <field name="due_date">2026-04-15</field>
+        <field name="principal_amount">300</field>
+        <field name="amount_due">300</field>
+        <field name="state">pending</field>
+    </record>
+
+    <record id="credit_installment_demo_active_2" model="credit.installment">
+        <field name="account_id" ref="credit_pos_manager.credit_account_demo_active"/>
+        <field name="sequence">2</field>
+        <field name="due_date">2026-05-15</field>
+        <field name="principal_amount">300</field>
+        <field name="amount_due">300</field>
+        <field name="state">pending</field>
+    </record>
+
+    <record id="credit_installment_demo_active_3" model="credit.installment">
+        <field name="account_id" ref="credit_pos_manager.credit_account_demo_active"/>
+        <field name="sequence">3</field>
+        <field name="due_date">2026-06-15</field>
+        <field name="principal_amount">300</field>
+        <field name="amount_due">300</field>
+        <field name="state">pending</field>
+    </record>
+
+    <record id="credit_account_demo_overdue" model="credit.account">
+        <field name="partner_id" ref="credit_pos_manager.partner_credit_demo_2"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="name">CR/DEMO/VENCIDO</field>
+        <field name="state">overdue</field>
+        <field name="start_date">2025-11-10</field>
+        <field name="first_due_date">2025-12-10</field>
+        <field name="installment_count">2</field>
+        <field name="term_unit">month</field>
+        <field name="late_fee_rate">8</field>
+        <field name="amount_total">1200</field>
+    </record>
+
+    <record id="credit_installment_demo_overdue_1" model="credit.installment">
+        <field name="account_id" ref="credit_pos_manager.credit_account_demo_overdue"/>
+        <field name="sequence">1</field>
+        <field name="due_date">2025-12-10</field>
+        <field name="principal_amount">600</field>
+        <field name="amount_due">600</field>
+        <field name="late_fee_due">48</field>
+        <field name="days_overdue">30</field>
+        <field name="state">overdue</field>
+    </record>
+
+    <record id="credit_installment_demo_overdue_2" model="credit.installment">
+        <field name="account_id" ref="credit_pos_manager.credit_account_demo_overdue"/>
+        <field name="sequence">2</field>
+        <field name="due_date">2026-01-10</field>
+        <field name="principal_amount">600</field>
+        <field name="amount_due">600</field>
+        <field name="state">pending</field>
+    </record>
+</odoo>

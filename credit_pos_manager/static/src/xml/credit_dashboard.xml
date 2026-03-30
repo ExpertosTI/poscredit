@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="credit_pos_manager.CreditDashboard">
+        <div class="cd-root">
+
+            <!-- ── HERO ───────────────────────────────────────────────── -->
+            <div class="cd-hero">
+                <div class="cd-hero__bg-circles">
+                    <span class="cd-hero__circle cd-hero__circle--1"/>
+                    <span class="cd-hero__circle cd-hero__circle--2"/>
+                    <span class="cd-hero__circle cd-hero__circle--3"/>
+                </div>
+                <div class="cd-hero__content">
+                    <div class="cd-hero__text">
+                        <div class="cd-hero__eyebrow">
+                            <span class="cd-hero__dot"/>
+                            POS Credit Manager
+                        </div>
+                        <h1 class="cd-hero__title">Panel de Créditos</h1>
+                        <p class="cd-hero__subtitle">Cartera activa · Mora · Cobranza en tiempo real</p>
+                    </div>
+                    <div class="cd-hero__actions">
+                        <button class="cd-btn cd-btn--primary" t-on-click="newCredit">
+                            <i class="fa fa-plus me-2"/>Nuevo crédito
+                        </button>
+                        <button class="cd-btn cd-btn--ghost" t-on-click="openPortfolio">
+                            <i class="fa fa-th-large me-2"/>Ver cartera
+                        </button>
+                        <button class="cd-btn cd-btn--ghost" t-on-click="openOverdue">
+                            <i class="fa fa-exclamation-triangle me-2"/>Vencidos
+                        </button>
+                        <button class="cd-refresh-btn" t-on-click="refresh" t-att-class="{'cd-refresh-btn--spinning': state.refreshing}" title="Actualizar">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SKELETON ───────────────────────────────────────────── -->
+            <t t-if="state.loading">
+                <div class="cd-metrics cd-skeleton-grid">
+                    <div class="cd-skeleton-card" t-foreach="[1,2,3,4]" t-as="i" t-key="i"/>
+                </div>
+                <div class="row g-4 mt-1">
+                    <div class="col-12 col-xl-7">
+                        <div class="cd-panel">
+                            <div class="cd-skeleton-line cd-skeleton-line--title mb-3"/>
+                            <div class="cd-skeleton-line" t-foreach="[1,2,3,4]" t-as="i" t-key="i"/>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-5">
+                        <div class="cd-panel">
+                            <div class="cd-skeleton-line cd-skeleton-line--title mb-3"/>
+                            <div class="cd-skeleton-line" t-foreach="[1,2,3]" t-as="i" t-key="i"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+
+            <!-- ── ERROR ─────────────────────────────────────────────── -->
+            <t t-elif="state.error">
+                <div class="cd-error-state">
+                    <i class="fa fa-exclamation-circle cd-error-state__icon"/>
+                    <p t-esc="state.error"/>
+                    <button class="cd-btn cd-btn--primary mt-3" t-on-click="refresh">Reintentar</button>
+                </div>
+            </t>
+
+            <!-- ── CONTENT ────────────────────────────────────────────── -->
+            <t t-else="">
+
+                <!-- Metric cards -->
+                <div class="cd-metrics">
+                    <div class="cd-metric-card cd-metric-card--blue">
+                        <div class="cd-metric-card__icon"><i class="fa fa-credit-card"/></div>
+                        <div class="cd-metric-card__body">
+                            <span class="cd-metric-card__label">Cuentas activas</span>
+                            <strong class="cd-metric-card__value"
+                                    t-att-data-counter="state.data.metrics.active_accounts || 0"
+                                    t-esc="state.data.metrics.active_accounts || 0"/>
+                        </div>
+                        <div class="cd-metric-card__action" t-on-click="openPortfolio">
+                            <i class="fa fa-arrow-right"/>
+                        </div>
+                    </div>
+
+                    <div class="cd-metric-card cd-metric-card--red">
+                        <div class="cd-metric-card__icon"><i class="fa fa-clock-o"/></div>
+                        <div class="cd-metric-card__body">
+                            <span class="cd-metric-card__label">Cuentas vencidas</span>
+                            <strong class="cd-metric-card__value"
+                                    t-att-data-counter="state.data.metrics.overdue_accounts || 0"
+                                    t-esc="state.data.metrics.overdue_accounts || 0"/>
+                        </div>
+                        <div class="cd-metric-card__action" t-on-click="openOverdue">
+                            <i class="fa fa-arrow-right"/>
+                        </div>
+                    </div>
+
+                    <div class="cd-metric-card cd-metric-card--indigo">
+                        <div class="cd-metric-card__icon"><i class="fa fa-database"/></div>
+                        <div class="cd-metric-card__body">
+                            <span class="cd-metric-card__label">Saldo de cartera</span>
+                            <strong class="cd-metric-card__value cd-metric-card__value--sm"
+                                    t-att-data-counter="state.data.metrics.portfolio_balance || 0"
+                                    data-counter-float="true"
+                                    t-esc="formatMoney(state.data.metrics.portfolio_balance)"/>
+                        </div>
+                        <div class="cd-metric-card__action" t-on-click="openPortfolio">
+                            <i class="fa fa-arrow-right"/>
+                        </div>
+                    </div>
+
+                    <div class="cd-metric-card cd-metric-card--green">
+                        <div class="cd-metric-card__icon"><i class="fa fa-check-circle"/></div>
+                        <div class="cd-metric-card__body">
+                            <span class="cd-metric-card__label">Cobrado este mes</span>
+                            <strong class="cd-metric-card__value cd-metric-card__value--sm"
+                                    t-att-data-counter="state.data.metrics.collected_this_month || 0"
+                                    data-counter-float="true"
+                                    t-esc="formatMoney(state.data.metrics.collected_this_month)"/>
+                        </div>
+                        <div class="cd-metric-card__action" t-on-click="openPayments">
+                            <i class="fa fa-arrow-right"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health bar -->
+                <div class="cd-health-bar-wrap">
+                    <div class="cd-health-bar-info">
+                        <span>Salud de cartera</span>
+                        <span t-esc="`${portfolioHealthPct()}%`"/>
+                    </div>
+                    <div class="cd-health-bar">
+                        <div class="cd-health-bar__fill"
+                             t-att-class="`cd-health-bar__fill--${overdueRisk()}`"
+                             t-attf-style="width: ${portfolioHealthPct()}%"/>
+                    </div>
+                </div>
+
+                <!-- Panels -->
+                <div class="row g-4">
+
+                    <!-- Overdue table -->
+                    <div class="col-12 col-xl-7">
+                        <div class="cd-panel">
+                            <div class="cd-panel__header">
+                                <div class="cd-panel__title">
+                                    <i class="fa fa-exclamation-circle cd-panel__title-icon cd-panel__title-icon--red"/>
+                                    Créditos vencidos prioritarios
+                                </div>
+                                <button class="cd-link-btn" t-on-click="openOverdue">Ver todos <i class="fa fa-chevron-right ms-1"/></button>
+                            </div>
+
+                            <t t-if="!state.data.overdue_accounts.length">
+                                <div class="cd-empty-state">
+                                    <i class="fa fa-check-circle cd-empty-state__icon cd-empty-state__icon--green"/>
+                                    <p>¡Sin créditos vencidos!</p>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="table-responsive">
+                                    <table class="table table-hover cd-table align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Crédito</th>
+                                                <th>Cliente</th>
+                                                <th class="text-end">Vencido</th>
+                                                <th class="text-center">Atraso</th>
+                                                <th/>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="state.data.overdue_accounts" t-as="credit" t-key="credit.id"
+                                                class="cd-table__row" t-on-click="() => this.openCredit(credit.id)">
+                                                <td>
+                                                    <div class="cd-table__id" t-esc="credit.name"/>
+                                                    <div class="cd-table__sub" t-esc="credit.next_due_date || ''"/>
+                                                </td>
+                                                <td t-esc="credit.partner_name"/>
+                                                <td class="text-end fw-semibold" t-esc="formatMoney(credit.amount_overdue)"/>
+                                                <td class="text-center">
+                                                    <span class="cd-badge cd-badge--pulse" t-esc="`${credit.days_overdue}d`"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <i class="fa fa-chevron-right text-muted"/>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Payments timeline -->
+                    <div class="col-12 col-xl-5">
+                        <div class="cd-panel">
+                            <div class="cd-panel__header">
+                                <div class="cd-panel__title">
+                                    <i class="fa fa-history cd-panel__title-icon cd-panel__title-icon--green"/>
+                                    Abonos recientes
+                                </div>
+                                <button class="cd-link-btn" t-on-click="openPayments">Ver todos <i class="fa fa-chevron-right ms-1"/></button>
+                            </div>
+
+                            <t t-if="!state.data.recent_payments.length">
+                                <div class="cd-empty-state">
+                                    <i class="fa fa-inbox cd-empty-state__icon"/>
+                                    <p>Aún no hay abonos registrados.</p>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="cd-timeline">
+                                    <div class="cd-timeline-item cd-animate-in" t-foreach="state.data.recent_payments" t-as="payment" t-key="payment.id">
+                                        <div class="cd-timeline-item__dot"/>
+                                        <div class="cd-timeline-item__content">
+                                            <div class="cd-timeline-item__row">
+                                                <span class="cd-timeline-item__name" t-esc="payment.partner_name"/>
+                                                <span class="cd-timeline-item__amount" t-esc="formatMoney(payment.amount)"/>
+                                            </div>
+                                            <div class="cd-timeline-item__row cd-timeline-item__row--sub">
+                                                <span t-esc="payment.account_name"/>
+                                                <span t-esc="payment.payment_date"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

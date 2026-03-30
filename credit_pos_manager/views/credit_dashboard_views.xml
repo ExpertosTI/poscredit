@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_credit_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard de créditos</field>
+        <field name="tag">credit_pos_manager.dashboard</field>
+    </record>
+
+    <menuitem id="menu_credit_dashboard" name="Dashboard" parent="credit_pos_manager.menu_credit_root" action="action_credit_dashboard" sequence="5" groups="credit_pos_manager.group_credit_user"/>
+</odoo>

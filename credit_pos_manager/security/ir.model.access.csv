@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_credit_account_user,credit.account.user,model_credit_account,credit_pos_manager.group_credit_user,1,1,1,0
+access_credit_account_manager,credit.account.manager,model_credit_account,credit_pos_manager.group_credit_manager,1,1,1,1
+access_credit_installment_user,credit.installment.user,model_credit_installment,credit_pos_manager.group_credit_user,1,1,1,0
+access_credit_installment_manager,credit.installment.manager,model_credit_installment,credit_pos_manager.group_credit_manager,1,1,1,1
+access_credit_payment_user,credit.payment.user,model_credit_payment,credit_pos_manager.group_credit_user,1,1,1,0
+access_credit_payment_manager,credit.payment.manager,model_credit_payment,credit_pos_manager.group_credit_manager,1,1,1,1
+access_credit_payment_register_wizard_user,credit.payment.register.wizard.user,model_credit_payment_register_wizard,credit_pos_manager.group_credit_user,1,1,1,1

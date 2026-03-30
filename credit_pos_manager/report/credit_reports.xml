@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_credit_statement" model="report.paperformat">
+        <field name="name">Credit Statement</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">28</field>
+        <field name="margin_bottom">14</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">20</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_credit_account_statement" model="ir.actions.report">
+        <field name="name">Estado de cuenta</field>
+        <field name="model">credit.account</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">credit_pos_manager.report_credit_account_statement</field>
+        <field name="report_file">credit_pos_manager.report_credit_account_statement</field>
+        <field name="print_report_name">'Estado de cuenta - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_credit_account"/>
+        <field name="paperformat_id" ref="credit_pos_manager.paperformat_credit_statement"/>
+    </record>
+
+    <record id="action_report_credit_payment_receipt" model="ir.actions.report">
+        <field name="name">Recibo de abono</field>
+        <field name="model">credit.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">credit_pos_manager.report_credit_payment_receipt</field>
+        <field name="report_file">credit_pos_manager.report_credit_payment_receipt</field>
+        <field name="print_report_name">'Recibo de abono - %s' % (object.payment_ref or object.account_id.name)</field>
+        <field name="binding_model_id" ref="model_credit_payment"/>
+        <field name="paperformat_id" ref="credit_pos_manager.paperformat_credit_statement"/>
+    </record>
+
+    <template id="report_credit_account_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-3">
+                            <div class="col-7">
+                                <h2>Estado de cuenta</h2>
+                                <div><strong>Crédito:</strong> <span t-field="doc.name"/></div>
+                                <div><strong>Cliente:</strong> <span t-field="doc.partner_id"/></div>
+                                <div><strong>Responsable:</strong> <span t-field="doc.user_id"/></div>
+                            </div>
+                            <div class="col-5 text-end">
+                                <div><strong>Fecha de emisión:</strong> <span t-esc="time.strftime('%Y-%m-%d')"/></div>
+                                <div><strong>Inicio:</strong> <span t-field="doc.start_date"/></div>
+                                <div><strong>Próximo vencimiento:</strong> <span t-field="doc.next_due_date"/></div>
+                                <div><strong>Estado:</strong> <span t-esc="doc.get_state_label()"/></div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-3">
+                                <div class="border rounded p-2">
+                                    <div><strong>Total</strong></div>
+                                    <div><span t-field="doc.amount_total"/></div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded p-2">
+                                    <div><strong>Pagado</strong></div>
+                                    <div><span t-field="doc.amount_paid"/></div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded p-2">
+                                    <div><strong>Mora</strong></div>
+                                    <div><span t-field="doc.late_fee_total"/></div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded p-2">
+                                    <div><strong>Saldo</strong></div>
+                                    <div><span t-field="doc.amount_residual"/></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4>Plan de pago</h4>
+                        <table class="table table-sm table-bordered mb-4">
+                            <thead>
+                                <tr>
+                                    <th>Cuota</th>
+                                    <th>Vence</th>
+                                    <th class="text-end">Principal</th>
+                                    <th class="text-end">Pagado</th>
+                                    <th class="text-end">Mora</th>
+                                    <th class="text-end">Saldo</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.get_report_installments()" t-as="line">
+                                    <td t-esc="line.sequence"/>
+                                    <td><span t-field="line.due_date"/></td>
+                                    <td class="text-end"><span t-field="line.principal_amount"/></td>
+                                    <td class="text-end"><span t-field="line.amount_paid"/></td>
+                                    <td class="text-end"><span t-field="line.late_fee_due"/></td>
+                                    <td class="text-end"><span t-field="line.residual_amount"/></td>
+                                    <td t-esc="line.get_state_label()"/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4>Historial de abonos</h4>
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Cuota</th>
+                                    <th>Diario</th>
+                                    <th>Referencia</th>
+                                    <th class="text-end">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.get_report_payments()" t-as="payment">
+                                    <td><span t-field="payment.payment_date"/></td>
+                                    <td t-esc="payment.installment_id.sequence"/>
+                                    <td><span t-field="payment.journal_id"/></td>
+                                    <td t-esc="payment.payment_ref or ''"/>
+                                    <td class="text-end"><span t-field="payment.amount"/></td>
+                                </tr>
+                                <tr t-if="not doc.get_report_payments()">
+                                    <td colspan="5" class="text-center text-muted">Sin abonos registrados</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_credit_payment_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout_clean">
+                    <div class="page">
+                        <div class="text-center mb-4">
+                            <h2>Recibo de abono</h2>
+                            <div><strong>Referencia:</strong> <span t-esc="doc.payment_ref or doc.account_id.name"/></div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div><strong>Cliente:</strong> <span t-field="doc.partner_id"/></div>
+                                <div><strong>Crédito:</strong> <span t-field="doc.account_id"/></div>
+                                <div><strong>Cuota:</strong> <span t-esc="doc.installment_id.sequence"/></div>
+                            </div>
+                            <div class="col-6 text-end">
+                                <div><strong>Fecha:</strong> <span t-field="doc.payment_date"/></div>
+                                <div><strong>Diario:</strong> <span t-field="doc.journal_id"/></div>
+                                <div><strong>Factura:</strong> <span t-esc="doc.invoice_id.name or ''"/></div>
+                            </div>
+                        </div>
+
+                        <table class="table table-bordered mb-4">
+                            <tbody>
+                                <tr>
+                                    <th>Monto abonado</th>
+                                    <td class="text-end"><span t-field="doc.amount"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Saldo restante de la cuota</th>
+                                    <td class="text-end"><span t-field="doc.installment_id.residual_amount"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Saldo total del crédito</th>
+                                    <td class="text-end"><span t-field="doc.account_id.amount_residual"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div t-if="doc.note">
+                            <strong>Nota:</strong>
+                            <div t-esc="doc.note"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

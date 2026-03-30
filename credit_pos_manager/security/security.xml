@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_credit_pos_manager" model="ir.module.category">
+        <field name="name">Credit Management</field>
+        <field name="description">Gestión de créditos de clientes y POS.</field>
+        <field name="sequence">35</field>
+    </record>
+
+    <record id="group_credit_user" model="res.groups">
+        <field name="name">Credit User</field>
+        <field name="category_id" ref="credit_pos_manager.module_category_credit_pos_manager"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Puede operar cuentas de crédito, cuotas y abonos.</field>
+    </record>
+
+    <record id="group_credit_manager" model="res.groups">
+        <field name="name">Credit Manager</field>
+        <field name="category_id" ref="credit_pos_manager.module_category_credit_pos_manager"/>
+        <field name="implied_ids" eval="[(4, ref('credit_pos_manager.group_credit_user'))]"/>
+        <field name="comment">Puede administrar toda la cartera de crédito.</field>
+    </record>
+
+    <record id="credit_account_company_rule" model="ir.rule">
+        <field name="name">Credit accounts multi-company</field>
+        <field name="model_id" ref="model_credit_account"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="credit_installment_company_rule" model="ir.rule">
+        <field name="name">Credit installments multi-company</field>
+        <field name="model_id" ref="model_credit_installment"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="credit_payment_company_rule" model="ir.rule">
+        <field name="name">Credit payments multi-company</field>
+        <field name="model_id" ref="model_credit_payment"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+</odoo>

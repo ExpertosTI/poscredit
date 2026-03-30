@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_payment_method_credit_list" model="ir.ui.view">
+        <field name="name">pos.payment.method.credit.list</field>
+        <field name="model">pos.payment.method</field>
+        <field name="arch" type="xml">
+            <list string="Métodos POS para crédito">
+                <field name="name"/>
+                <field name="journal_id"/>
+                <field name="is_credit_payment"/>
+                <field name="credit_installment_count" optional="show"/>
+                <field name="credit_term_unit" optional="show"/>
+                <field name="credit_late_fee_rate" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pos_payment_method_credit_form" model="ir.ui.view">
+        <field name="name">pos.payment.method.credit.form</field>
+        <field name="model">pos.payment.method</field>
+        <field name="arch" type="xml">
+            <form string="Método POS">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="journal_id"/>
+                            <field name="is_credit_payment"/>
+                        </group>
+                        <group>
+                            <field name="credit_installment_count" invisible="not is_credit_payment"/>
+                            <field name="credit_term_unit" invisible="not is_credit_payment"/>
+                            <field name="credit_late_fee_rate" invisible="not is_credit_payment"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_payment_method_credit_search" model="ir.ui.view">
+        <field name="name">pos.payment.method.credit.search</field>
+        <field name="model">pos.payment.method</field>
+        <field name="arch" type="xml">
+            <search string="Métodos POS crédito">
+                <field name="name"/>
+                <field name="journal_id"/>
+                <filter string="Métodos de crédito" name="credit_methods" domain="[('is_credit_payment', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_payment_method_credit" model="ir.actions.act_window">
+        <field name="name">Métodos POS crédito</field>
+        <field name="res_model">pos.payment.method</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pos_payment_method_credit_search"/>
+        <field name="context">{'search_default_credit_methods': 1, 'default_is_credit_payment': 1, 'default_name': 'Créditos'}</field>
+    </record>
+
+    <menuitem id="menu_pos_payment_method_credit" name="Métodos POS crédito" parent="credit_pos_manager.menu_credit_root" action="action_pos_payment_method_credit" sequence="40" groups="credit_pos_manager.group_credit_manager"/>
+</odoo>
